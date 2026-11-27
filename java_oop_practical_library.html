@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java OOP Practical Library</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233b;--text:#edf2ff;--muted:#9eacc8;--line:#263653;--accent:#8b9cff;--accent2:#55d6be;--code:#080d18}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,Segoe UI,Arial,sans-serif}
+header{padding:34px max(22px,calc((100% - 1200px)/2));background:linear-gradient(120deg,#18254a,#172b3b);border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--accent2);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:10px 0}header p{color:#c1cce2;max-width:720px;margin:0}
+.wrap{max-width:1200px;margin:auto;padding:24px 22px 60px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px}
+aside,.content-card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+aside{padding:16px;height:max-content;position:sticky;top:16px}
+.search{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:#0c1425;color:var(--text);outline:none;margin-bottom:14px}
+.nav-title{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:8px 8px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button{border:0;text-align:left;padding:10px;border-radius:9px;background:transparent;color:#c7d2e8;cursor:pointer;font:inherit}
+.nav button:hover,.nav button.active{background:var(--panel2);color:white}
+.nav button.active{box-shadow:inset 3px 0 var(--accent)}
+.nav small{display:block;color:var(--muted);font-size:11px}
+.content-card{padding:clamp(18px,3vw,30px);min-width:0}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tag{font-size:12px;color:var(--accent2);background:#123b3a;padding:5px 9px;border-radius:30px}
+h2{font-size:28px;margin:8px 0 4px}h3{font-size:17px;margin:22px 0 8px}
+.desc{color:var(--muted);margin:0 0 18px}.concepts{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 20px}
+.chip{border:1px solid var(--line);color:#c4d0e7;border-radius:30px;padding:4px 9px;font-size:12px}
+.codebox{position:relative;background:var(--code);border:1px solid #26334b;border-radius:12px;overflow:hidden}
+.codehead{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#101a2b;border-bottom:1px solid #26334b;color:var(--muted);font-size:12px}
+.copy{background:#26375a;border:1px solid #405780;color:white;border-radius:7px;padding:6px 11px;cursor:pointer}
+pre{margin:0;padding:18px;overflow:auto;max-height:620px;color:#dce7ff;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}
+.explain{background:#101a2b;border:1px solid var(--line);border-radius:11px;padding:14px 16px;color:#c6d2e8}
+.explain ul{margin:7px 0 0;padding-left:20px}.explain li{margin:4px 0}
+.output{white-space:pre-wrap;background:#080d18;border:1px solid var(--line);padding:14px;border-radius:10px;color:#bcebdc;font:13px/1.6 ui-monospace,monospace}
+.controls{display:flex;gap:8px;align-items:center;margin-top:18px}
+.controls button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px 13px;cursor:pointer}
+.controls button:disabled{opacity:.35;cursor:not-allowed}
+footer{color:var(--muted);text-align:center;padding:0 20px 35px;font-size:12px}
+.empty{padding:30px;color:var(--muted);text-align:center}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}aside{position:static}.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.nav button{font-size:13px}pre{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">Java • Object-Oriented Programming</div>
+ <h1>Java OOP Practical Library</h1>
+ <p>All 10 practical programs in one place. Browse by topic, read the concept notes, inspect sample output, and copy complete Java source code for practice.</p>
+</header>
+<div class="wrap">
+ <aside>
+  <input class="search" id="search" type="search" placeholder="Search programs or concepts…" aria-label="Search programs">
+  <div class="nav-title">Practical programs</div>
+  <nav class="nav" id="nav"></nav>
+ </aside>
+ <main class="content-card" id="content" aria-live="polite"></main>
+</div>
+<footer>Study reference • Save each program in a .java file using its public class name.</footer>
+<script>
+const programs = [
+{title:"Student Management System",short:"Classes, objects & encapsulation",concepts:["Class and object","Encapsulation","Access modifiers","Methods"],desc:"Accept and display student details, then calculate percentage and grade using class methods.",file:"StudentManagement.java",code:`import java.util.Scanner;
+
+class Student {
+    private int rollNo;
+    private String name;
+    private String course;
+    private double marks;
+
+    public void accept() {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter Roll Number: ");
+        rollNo = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Enter Name: ");
+        name = sc.nextLine();
+        System.out.print("Enter Course: ");
+        course = sc.nextLine();
+        System.out.print("Enter Marks (out of 100): ");
+        marks = sc.nextDouble();
+    }
+
+    public double calculatePercentage() {
+        return marks; // Assumes marks are out of 100.
+    }
+
+    public String calculateGrade() {
+        if (marks >= 90) return "A";
+        else if (marks >= 75) return "B";
+        else if (marks >= 60) return "C";
+        else if (marks >= 40) return "D";
+        else return "Fail";
+    }
+
+    public void display() {
+        System.out.println("\\n--- Student Details ---");
+        System.out.println("Roll Number: " + rollNo);
+        System.out.println("Name: " + name);
+        System.out.println("Course: " + course);
+        System.out.println("Marks: " + marks);
+        System.out.println("Percentage: " + calculatePercentage() + "%");
+        System.out.println("Grade: " + calculateGrade());
+    }
+}
+
+public class StudentManagement {
+    public static void main(String[] args) {
+        Student s = new Student();
+        s.accept();
+        s.display();
+    }
+}`,explain:["Student is the class; s is its object.","Private fields protect the data from direct outside access.","Public methods provide controlled access to accept and display information.","The percentage formula assumes a single subject marked out of 100."],output:"Enter Roll Number: 101\nEnter Name: Rahul\nEnter Course: Computer Engineering\nEnter Marks (out of 100): 85\n\n--- Student Details ---\nRoll Number: 101\nName: Rahul\nCourse: Computer Engineering\nMarks: 85.0\nPercentage: 85.0%\nGrade: B"},
+{title:"Calculator Using Method Overloading",short:"Constructors, this & compile-time polymorphism",concepts:["Method overloading","Constructors","this keyword","Compile-time polymorphism"],desc:"Perform arithmetic operations using overloaded methods with integer and decimal parameters.",file:"CalculatorDemo.java",code:`class Calculator {
+    double a, b;
+
+    Calculator() {
+        this(0, 0); // Calls the parameterized constructor.
+    }
+
+    Calculator(double a, double b) {
+        this.a = a;
+        this.b = b;
+    }
+
+    int add(int a, int b) { return a + b; }
+    double add(double a, double b) { return a + b; }
+
+    int subtract(int a, int b) { return a - b; }
+    double subtract(double a, double b) { return a - b; }
+
+    int multiply(int a, int b) { return a * b; }
+    double multiply(double a, double b) { return a * b; }
+
+    double divide(int a, int b) {
+        if (b == 0) throw new ArithmeticException("Division by zero");
+        return (double) a / b;
+    }
+
+    double divide(double a, double b) {
+        if (b == 0) throw new ArithmeticException("Division by zero");
+        return a / b;
+    }
+
+    void display() {
+        System.out.println("Addition: " + add(a, b));
+        System.out.println("Subtraction: " + subtract(a, b));
+        System.out.println("Multiplication: " + multiply(a, b));
+        System.out.println("Division: " + divide(a, b));
+    }
+}
+
+public class CalculatorDemo {
+    public static void main(String[] args) {
+        Calculator c = new Calculator(20, 10);
+        c.display();
+        System.out.println("Integer Addition: " + c.add(5, 3));
+        System.out.println("Decimal Addition: " + c.add(5.5, 2.5));
+    }
+}`,explain:["Overloaded methods share a name but have different parameter lists.","The compiler selects the matching method from the argument types and count.","this refers to the current object; this(...) calls another constructor in the same class.","The no-argument constructor and parameterized constructor demonstrate constructor overloading."],output:"Addition: 30.0\nSubtraction: 10.0\nMultiplication: 200.0\nDivision: 2.0\nInteger Addition: 8\nDecimal Addition: 8.0"},
+{title:"Book Shop Inventory Management",short:"Array of objects & constructors",concepts:["Array of objects","Constructors","Searching","Inventory calculation"],desc:"Store book records in an object array, search by Book ID, and calculate total inventory value.",file:"BookShop.java",code:`import java.util.Scanner;
+
+class Book {
+    int bookId;
+    String title, author;
+    double price;
+    int quantity;
+
+    Book(int id, String title, String author, double price, int quantity) {
+        this.bookId = id;
+        this.title = title;
+        this.author = author;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    void display() {
+        System.out.println(bookId + "\\t" + title + "\\t" + author
+                + "\\t" + price + "\\t" + quantity);
+    }
+
+    double totalCost() {
+        return price * quantity;
+    }
+}
+
+public class BookShop {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Book[] books = new Book[3];
+
+        books[0] = new Book(101, "Java", "James", 500, 5);
+        books[1] = new Book(102, "Python", "Guido", 400, 3);
+        books[2] = new Book(103, "C++", "Bjarne", 350, 4);
+
+        System.out.println("Book ID\\tTitle\\tAuthor\\tPrice\\tQuantity");
+        double total = 0;
+        for (Book b : books) {
+            b.display();
+            total += b.totalCost();
+        }
+        System.out.println("\\nTotal Inventory Cost: Rs." + total);
+
+        System.out.print("\\nEnter Book ID to search: ");
+        int id = sc.nextInt();
+        boolean found = false;
+
+        for (Book b : books) {
+            if (b.bookId == id) {
+                System.out.println("Book Found:");
+                b.display();
+                found = true;
+                break;
+            }
+        }
+        if (!found) System.out.println("Book Not Found.");
+        sc.close();
+    }
+}`,explain:["Each Book object stores one book's data.","Book[] is an array that stores references to Book objects.","The constructor initializes each object's fields.","Inventory value is the sum of price multiplied by quantity for every book.","The search uses a linear scan by Book ID."],output:"Book ID  Title   Author  Price   Quantity\n101       Java    James   500.0   5\n102       Python  Guido   400.0   3\n103       C++     Bjarne  350.0   4\n\nTotal Inventory Cost: Rs.5100.0\n\nEnter Book ID to search: 102\nBook Found:\n102       Python  Guido   400.0   3"},
+{title:"Vehicle Management Using Inheritance",short:"Inheritance, overriding & super",concepts:["Inheritance","Method overriding","super keyword","Base and derived classes"],desc:"Create Vehicle as a base class and Car, Bike, and Bus as derived classes with specific information.",file:"VehicleDemo.java",code:`class Vehicle {
+    String brand;
+    int speed;
+
+    Vehicle(String brand, int speed) {
+        this.brand = brand;
+        this.speed = speed;
+    }
+
+    void display() {
+        System.out.println("Brand: " + brand);
+        System.out.println("Speed: " + speed + " km/hr");
+    }
+}
+
+class Car extends Vehicle {
+    int doors;
+    Car(String brand, int speed, int doors) {
+        super(brand, speed);
+        this.doors = doors;
+    }
+    @Override
+    void display() {
+        super.display();
+        System.out.println("Vehicle Type: Car");
+        System.out.println("Doors: " + doors);
+    }
+}
+
+class Bike extends Vehicle {
+    int cc;
+    Bike(String brand, int speed, int cc) {
+        super(brand, speed);
+        this.cc = cc;
+    }
+    @Override
+    void display() {
+        super.display();
+        System.out.println("Vehicle Type: Bike");
+        System.out.println("Engine CC: " + cc);
+    }
+}
+
+class Bus extends Vehicle {
+    int capacity;
+    Bus(String brand, int speed, int capacity) {
+        super(brand, speed);
+        this.capacity = capacity;
+    }
+    @Override
+    void display() {
+        super.display();
+        System.out.println("Vehicle Type: Bus");
+        System.out.println("Capacity: " + capacity);
+    }
+}
+
+public class VehicleDemo {
+    public static void main(String[] args) {
+        Car c = new Car("Toyota", 120, 4);
+        Bike b = new Bike("Honda", 100, 150);
+        Bus bus = new Bus("Volvo", 80, 50);
+
+        System.out.println("--- Car ---");
+        c.display();
+        System.out.println("\\n--- Bike ---");
+        b.display();
+        System.out.println("\\n--- Bus ---");
+        bus.display();
+    }
+}`,explain:["Vehicle is the parent class; Car, Bike, and Bus extend it.","super(...) invokes the parent constructor and must be the first constructor statement.","super.display() reuses the common display logic.","Each subclass overrides display() to add its own fields."],output:"--- Car ---\nBrand: Toyota\nSpeed: 120 km/hr\nVehicle Type: Car\nDoors: 4\n\n--- Bike ---\nBrand: Honda\nSpeed: 100 km/hr\nVehicle Type: Bike\nEngine CC: 150\n\n--- Bus ---\nBrand: Volvo\nSpeed: 80 km/hr\nVehicle Type: Bus\nCapacity: 50"},
+{title:"ATM Using Abstract Class and Interface",short:"Abstraction & dynamic method dispatch",concepts:["Abstract class","Interface","Runtime polymorphism","Dynamic method dispatch"],desc:"Implement deposit, withdrawal, balance inquiry, and a security verification interface for two account types.",file:"ATMDemo.java",code:`interface Security {
+    void verify();
+}
+
+abstract class ATM {
+    double balance;
+    ATM(double balance) { this.balance = balance; }
+
+    abstract void deposit(double amount);
+    abstract void withdraw(double amount);
+    abstract void checkBalance();
+}
+
+class SavingsAccount extends ATM implements Security {
+    SavingsAccount(double balance) { super(balance); }
+
+    public void verify() {
+        System.out.println("Security Verified Successfully.");
+    }
+    void deposit(double amount) {
+        if (amount > 0) balance += amount;
+        System.out.println("Deposit processed: " + amount);
+    }
+    void withdraw(double amount) {
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            System.out.println("Withdrawn: " + amount);
+        } else System.out.println("Invalid amount or insufficient balance.");
+    }
+    void checkBalance() {
+        System.out.println("Balance: Rs." + balance);
+    }
+}
+
+class CurrentAccount extends ATM implements Security {
+    CurrentAccount(double balance) { super(balance); }
+
+    public void verify() {
+        System.out.println("Current Account Verified.");
+    }
+    void deposit(double amount) {
+        if (amount > 0) balance += amount;
+        System.out.println("Deposit processed: " + amount);
+    }
+    void withdraw(double amount) {
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            System.out.println("Withdrawn: " + amount);
+        } else System.out.println("Invalid amount or insufficient balance.");
+    }
+    void checkBalance() {
+        System.out.println("Balance: Rs." + balance);
+    }
+}
+
+public class ATMDemo {
+    public static void main(String[] args) {
+        ATM account = new SavingsAccount(5000);
+        ((Security) account).verify();
+        account.deposit(2000);
+        account.withdraw(1000);
+        account.checkBalance();
+
+        System.out.println("\\nCurrent Account:");
+        account = new CurrentAccount(10000);
+        ((Security) account).verify();
+        account.deposit(3000);
+        account.withdraw(2000);
+        account.checkBalance();
+    }
+}`,explain:["ATM is abstract, so it cannot be instantiated directly.","SavingsAccount and CurrentAccount implement the abstract operations.","Security defines a verification contract implemented by each account class.","An ATM reference can point to either account object; overridden methods are selected at runtime.","This is a demonstration only, not a production-secure banking system."],output:"Security Verified Successfully.\nDeposit processed: 2000.0\nWithdrawn: 1000.0\nBalance: Rs.6000.0\n\nCurrent Account:\nCurrent Account Verified.\nDeposit processed: 3000.0\nWithdrawn: 2000.0\nBalance: Rs.11000.0"},
+{title:"Shape Area Calculator",short:"Polymorphism & runtime binding",concepts:["Inheritance","Method overriding","Runtime binding","Polymorphism"],desc:"Calculate areas of Circle, Rectangle, and Triangle through a common Shape reference.",file:"ShapeDemo.java",code:`import java.util.Scanner;
+
+class Shape {
+    double area() { return 0; }
+}
+
+class Circle extends Shape {
+    double radius;
+    Circle(double radius) { this.radius = radius; }
+    @Override
+    double area() { return Math.PI * radius * radius; }
+}
+
+class Rectangle extends Shape {
+    double length, breadth;
+    Rectangle(double length, double breadth) {
+        this.length = length;
+        this.breadth = breadth;
+    }
+    @Override
+    double area() { return length * breadth; }
+}
+
+class Triangle extends Shape {
+    double base, height;
+    Triangle(double base, double height) {
+        this.base = base;
+        this.height = height;
+    }
+    @Override
+    double area() { return 0.5 * base * height; }
+}
+
+public class ShapeDemo {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        Shape s;
+
+        System.out.print("Enter Circle Radius: ");
+        s = new Circle(sc.nextDouble());
+        System.out.println("Circle Area: " + s.area());
+
+        System.out.print("\\nEnter Rectangle Length and Breadth: ");
+        s = new Rectangle(sc.nextDouble(), sc.nextDouble());
+        System.out.println("Rectangle Area: " + s.area());
+
+        System.out.print("\\nEnter Triangle Base and Height: ");
+        s = new Triangle(sc.nextDouble(), sc.nextDouble());
+        System.out.println("Triangle Area: " + s.area());
+
+        sc.close();
+    }
+}`,explain:["Shape is the common parent class.","Each derived class overrides area() with its own formula.","The Shape reference can hold objects of different subclasses.","The JVM selects the overridden area() method according to the actual object at runtime.","Circle uses πr², rectangle uses length × breadth, and triangle uses ½ × base × height."],output:"Enter Circle Radius: 5\nCircle Area: 78.53981633974483\n\nEnter Rectangle Length and Breadth: 10 5\nRectangle Area: 50.0\n\nEnter Triangle Base and Height: 10 6\nTriangle Area: 30.0"},
+{title:"Student Result Processing & Exceptions",short:"try, catch, finally & custom exception",concepts:["Exception handling","Multiple catch","Nested try","User-defined exception"],desc:"Validate attendance and marks, handle invalid input, and throw a custom exception for attendance shortage.",file:"StudentResult.java",code:`import java.util.Scanner;
+
+class AttendanceException extends Exception {
+    AttendanceException(String message) {
+        super(message);
+    }
+}
+
+public class StudentResult {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        try {
+            System.out.print("Enter Attendance Percentage: ");
+            double attendance = sc.nextDouble();
+
+            if (attendance < 0 || attendance > 100)
+                throw new IllegalArgumentException("Attendance must be 0-100.");
+
+            if (attendance < 75)
+                throw new AttendanceException("Attendance Shortage!");
+
+            try {
+                System.out.print("Enter Marks: ");
+                int marks = sc.nextInt();
+
+                if (marks < 0 || marks > 100)
+                    throw new IllegalArgumentException("Marks must be 0-100.");
+
+                System.out.println("Marks: " + marks);
+                System.out.println(marks >= 40 ? "Result: PASS" : "Result: FAIL");
+
+            } catch (IllegalArgumentException e) {
+                System.out.println("Marks Error: " + e.getMessage());
+            } catch (InputMismatchException e) {
+                System.out.println("Marks must be a whole number.");
+            }
+        } catch (AttendanceException e) {
+            System.out.println("Attendance Error: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Input Error: " + e.getMessage());
+        } catch (java.util.InputMismatchException e) {
+            System.out.println("Please enter numeric input.");
+        } finally {
+            System.out.println("Result Processing Completed.");
+            sc.close();
+        }
+    }
+}`,explain:["try encloses code that may throw an exception.","catch handles a matching exception type; specific catches should come before general catches.","finally runs whether the try succeeds or an exception is thrown.","The inner try validates marks; the outer try validates attendance.","AttendanceException is a checked, user-defined exception."],output:"Enter Attendance Percentage: 60\nAttendance Error: Attendance Shortage!\nResult Processing Completed."},
+{title:"Student Records Using ArrayList and Set",short:"Collection Framework & generics",concepts:["ArrayList","Set interface","Generics","CRUD operations","equals and hashCode"],desc:"Add, search, delete, and display student records while using a Set to eliminate duplicate roll numbers.",file:"StudentRecords.java",code:`import java.util.*;
+
+class Student {
+    int roll;
+    String name;
+
+    Student(int roll, String name) {
+        this.roll = roll;
+        this.name = name;
+    }
+
+    public String toString() {
+        return roll + " - " + name;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Student)) return false;
+        Student other = (Student) obj;
+        return roll == other.roll;
+    }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(roll);
+    }
+}
+
+public class StudentRecords {
+    public static void main(String[] args) {
+        ArrayList<Student> list = new ArrayList<>();
+        list.add(new Student(101, "Rahul"));
+        list.add(new Student(102, "Amit"));
+        list.add(new Student(103, "Priya"));
+        list.add(new Student(101, "Rahul")); // Duplicate roll number
+
+        // LinkedHashSet removes duplicates and preserves insertion order.
+        Set<Student> unique = new LinkedHashSet<>(list);
+
+        System.out.println("Unique Student Records:");
+        for (Student s : unique) System.out.println(s);
+
+        int searchRoll = 102;
+        boolean found = false;
+        for (Student s : unique) {
+            if (s.roll == searchRoll) {
+                System.out.println("Found: " + s);
+                found = true;
+                break;
+            }
+        }
+        if (!found) System.out.println("Student Not Found.");
+
+        // Delete from the ArrayList, then rebuild the unique Set.
+        list.removeIf(s -> s.roll == 103);
+        unique = new LinkedHashSet<>(list);
+
+        System.out.println("\\nAfter Deletion:");
+        for (Student s : unique) System.out.println(s);
+    }
+}`,explain:["ArrayList is a resizable list and allows duplicate entries.","Set is a collection that stores unique elements.","LinkedHashSet removes duplicates while preserving insertion order.","equals() and hashCode() define students with the same roll number as duplicates.","ArrayList<Student> uses generics for type safety."],output:"Unique Student Records:\n101 - Rahul\n102 - Amit\n103 - Priya\nFound: 102 - Amit\n\nAfter Deletion:\n101 - Rahul\n102 - Amit"},
+{title:"Employee Records Using File Handling",short:"Read, write, append & buffered streams",concepts:["File handling","FileWriter and FileReader","BufferedWriter","BufferedReader","IOException"],desc:"Create a text file, write an employee record, append another record, and read all records back.",file:"EmployeeFile.java",code:`import java.io.*;
+import java.util.Scanner;
+
+public class EmployeeFile {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String fileName = "employee.txt";
+
+        try {
+            // Create/overwrite file and write first record.
+            try (BufferedWriter bw = new BufferedWriter(new FileWriter(fileName))) {
+                System.out.print("Enter Employee ID: ");
+                int id = sc.nextInt();
+                sc.nextLine();
+
+                System.out.print("Enter Employee Name: ");
+                String name = sc.nextLine();
+
+                System.out.print("Enter Salary: ");
+                double salary = sc.nextDouble();
+
+                bw.write(id + "," + name + "," + salary);
+                bw.newLine();
+            }
+            System.out.println("Employee Record Saved.");
+
+            // Append a second record.
+            try (BufferedWriter bw = new BufferedWriter(new FileWriter(fileName, true))) {
+                bw.write("102,Amit,30000");
+                bw.newLine();
+            }
+            System.out.println("New Record Appended.");
+
+            // Read and display file contents.
+            System.out.println("\\nEmployee Records:");
+            try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    System.out.println(line);
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("File Error: " + e.getMessage());
+        } catch (java.util.InputMismatchException e) {
+            System.out.println("Invalid employee input.");
+        } finally {
+            sc.close();
+            System.out.println("File Operation Completed.");
+        }
+    }
+}`,explain:["FileWriter writes characters to a text file; the default constructor mode overwrites existing content.","FileWriter(fileName, true) opens the file in append mode.","BufferedWriter and BufferedReader improve text I/O efficiency.","try-with-resources closes file streams automatically, including when an exception occurs.","IOException handles file-related errors."],output:"Enter Employee ID: 101\nEnter Employee Name: Rahul\nEnter Salary: 25000\nEmployee Record Saved.\nNew Record Appended.\n\nEmployee Records:\n101,Rahul,25000.0\n102,Amit,30000\nFile Operation Completed."},
+{title:"Java Design Patterns",short:"Singleton, Adapter & Iterator",concepts:["Singleton pattern","Adapter pattern","Iterator pattern","Reusable design"],desc:"Use a single database connection object, adapt an old printer interface, and iterate through student records.",file:"DesignPatternDemo.java",code:`import java.util.*;
+
+// 1. Singleton Pattern
+class Database {
+    private static Database instance;
+    private Database() {
+        System.out.println("Database Connected.");
+    }
+    public static Database getInstance() {
+        if (instance == null) instance = new Database();
+        return instance;
+    }
+    void display() {
+        System.out.println("Database Connection Active.");
+    }
+}
+
+// 2. Adapter Pattern
+interface Printer {
+    void print();
+}
+
+class OldPrinter {
+    void oldPrint() {
+        System.out.println("Printing using Old Printer.");
+    }
+}
+
+class PrinterAdapter implements Printer {
+    private OldPrinter oldPrinter = new OldPrinter();
+    public void print() {
+        oldPrinter.oldPrint();
+    }
+}
+
+// 3. Iterator Pattern
+class StudentRecords implements Iterable<String> {
+    private ArrayList<String> students = new ArrayList<>();
+
+    void addStudent(String name) {
+        students.add(name);
+    }
+
+    public Iterator<String> iterator() {
+        return students.iterator();
+    }
+}
+
+public class DesignPatternDemo {
+    public static void main(String[] args) {
+        // Singleton
+        Database db1 = Database.getInstance();
+        Database db2 = Database.getInstance();
+        db1.display();
+        System.out.println("Same Object: " + (db1 == db2));
+
+        // Adapter
+        Printer printer = new PrinterAdapter();
+        printer.print();
+
+        // Iterator
+        StudentRecords records = new StudentRecords();
+        records.addStudent("Rahul");
+        records.addStudent("Amit");
+        records.addStudent("Priya");
+
+        System.out.println("\\nStudent Records:");
+        Iterator<String> itr = records.iterator();
+        while (itr.hasNext()) {
+            System.out.println(itr.next());
+        }
+    }
+}`,explain:["Singleton restricts object creation and exposes a shared instance through getInstance().","Adapter implements the expected Printer interface and delegates the call to OldPrinter.","Iterator provides sequential access without exposing the collection's internal representation.","This is a teaching example; a real database singleton should also consider thread safety and connection lifecycle."],output:"Database Connected.\nDatabase Connection Active.\nSame Object: true\nPrinting using Old Printer.\n\nStudent Records:\nRahul\nAmit\nPriya"}
+];
+
+let current = 0;
+const nav = document.getElementById('nav');
+const content = document.getElementById('content');
+const search = document.getElementById('search');
+
+function renderNav(filter="") {
+  nav.innerHTML = "";
+  const matches = programs.map((p,i)=>({p,i})).filter(({p})=>
+    (p.title+" "+p.short+" "+p.concepts.join(" ")).toLowerCase().includes(filter.toLowerCase()));
+  if (!matches.length) {
+    nav.innerHTML = '<div class="empty">No matching programs.</div>';
+    return;
+  }
+  matches.forEach(({p,i})=>{
+    const b=document.createElement('button');
+    b.className=i===current?'active':'';
+    b.innerHTML=`${String(i+1).padStart(2,'0')}. ${p.title}<small>${p.short}</small>`;
+    b.onclick=()=>{current=i;renderNav(search.value);renderContent();};
+    nav.appendChild(b);
+  });
+}
+function renderContent() {
+ const p=programs[current];
+ content.innerHTML=`
+  <div class="topline"><span class="tag">PRACTICAL ${String(current+1).padStart(2,'0')} / 10</span><span style="color:var(--muted);font-size:12px">${p.file}</span></div>
+  <h2>${p.title}</h2><p class="desc">${p.desc}</p>
+  <div class="concepts">${p.concepts.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+  <h3>Complete Java program</h3>
+  <div class="codebox"><div class="codehead"><span>${p.file}</span><button class="copy" id="copy">Copy code</button></div><pre><code id="source"></code></pre></div>
+  <h3>How it works</h3><div class="explain"><ul>${p.explain.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <h3>Sample output</h3><div class="output"></div>
+  <div class="controls"><button id="prev" ${current===0?'disabled':''}>← Previous</button><button id="next" ${current===9?'disabled':''}>Next practical →</button></div>`;
+ document.getElementById('source').textContent=p.code;
+ content.querySelector('.output').textContent=p.output;
+ document.getElementById('copy').onclick=async()=>{
+   const btn=document.getElementById('copy');
+   try{await navigator.clipboard.writeText(p.code);btn.textContent='Copied!';}
+   catch(e){const ta=document.createElement('textarea');ta.value=p.code;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();btn.textContent='Copied!';}
+   setTimeout(()=>btn.textContent='Copy code',1400);
+ };
+ document.getElementById('prev').onclick=()=>{if(current>0){current--;renderNav(search.value);renderContent();}};
+ document.getElementById('next').onclick=()=>{if(current<9){current++;renderNav(search.value);renderContent();}};
+}
+search.addEventListener('input',()=>renderNav(search.value));
+renderNav();renderContent();
+</script>
+</body>
+</html>
